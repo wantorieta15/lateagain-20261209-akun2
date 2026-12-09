@@ -1,30 +1,34 @@
 #!/usr/bin/env python3
-"""Late Again: The One-Line Excuse-Off -- Akun 2 (@wantorieta15).
+"""One-line late excuse: the lift, the fireman, the regular.
 
-The program writes a single one-sentence excuse for arriving late to
-entry.txt inside the output directory. Pure standard library, fully
-deterministic: the same line every run, no network, no randomness.
-
-The line: stuck in a lift, freed by a fireman who greets the speaker
-like a repeat customer -- the reversal lands in the final clause.
+A single sentence, assembled from three beats: the wait, the rescue,
+and the punchline. The program prints nothing and only writes the
+entry file, so repeated runs are byte-identical.
 """
 
 import os
 
+SETUP = "I was stuck in the lift for 23 minutes, "
+RESCUE = "and when the doors finally opened the fireman said, 'You again?' "
+PUNCHLINE = "\u2014 apparently I'm a regular now."
 
-EXCUSE = (
-    "I was stuck in the lift for 23 minutes, and when the doors finally "
-    "opened the fireman said, 'You again?' \u2014 apparently I'm a regular now."
-)
+LINE = SETUP + RESCUE + PUNCHLINE
+
+assert 1 <= len(LINE) <= 140, "entry must fit the 1-140 character gate"
+
+
+def write_entry(directory):
+    os.makedirs(directory, exist_ok=True)
+    target = os.path.join(directory, "entry.txt")
+    with open(target, "w", encoding="utf-8") as out:
+        out.write(LINE + "\n")
+    os.chmod(target, 0o644)
+    return target
 
 
 def main():
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as handle:
-        handle.write(EXCUSE + "\n")
-    os.chmod(path, 0o644)
+    directory = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    write_entry(directory)
 
 
 if __name__ == "__main__":
